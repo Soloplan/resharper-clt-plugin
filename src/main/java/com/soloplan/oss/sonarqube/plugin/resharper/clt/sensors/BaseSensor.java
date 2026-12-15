@@ -201,11 +201,16 @@ public abstract class BaseSensor
 
       TextRange textRange = this.getPreciseTextRange(sourceCodeFile, sonarQubeIssueModel);
       if (textRange == null) {
+        final int line = sonarQubeIssueModel.getTextRange().start().line();
+        if (line <= 0 || line > sourceCodeFile.lines()) {
+          this.logSkippedIssue(sonarQubeIssueModel, "Neither the offsets nor the explicit line identify a valid source location.");
+          continue;
+        }
         this.logger.warn(
             "Could not create an exact location for issue for rule {} in file {}. Reporting the complete line instead.",
             sonarQubeIssueModel.getRuleKey(),
             sourceCodeFile);
-        textRange = sourceCodeFile.selectLine(sonarQubeIssueModel.getTextRange().start().line());
+        textRange = sourceCodeFile.selectLine(line);
       }
 
       NewIssueLocation issueLocation = new DefaultIssueLocation()
@@ -428,8 +433,7 @@ public abstract class BaseSensor
             InspectCodePredicates.hasNonEmptyIssueDescription()),
         Arrays.asList(
             ObjectPredicates.isNotNullPredicate(),
-            InspectCodePredicates.hasValidIssueOffset(),
-            InspectCodePredicates.isValidLineNumber()),
+            InspectCodePredicates.hasValidIssueOffset().or(InspectCodePredicates.isValidLineNumber())),
         Arrays.asList(
             ObjectPredicates.isNotNullPredicate(),
             projectNamePredicate));
