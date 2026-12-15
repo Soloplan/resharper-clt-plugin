@@ -25,6 +25,7 @@
   <InspectCodeCategoryOverride InspectCodeCategoryId="LanguageUsage" SonarRuleType="CODE_SMELL" />
   <InspectCodeCategoryOverride InspectCodeCategoryId="NUnit" SonarRuleType="CODE_SMELL" />
   <InspectCodeCategoryOverride InspectCodeCategoryId="Spelling" SonarRuleType="CODE_SMELL" />
+  <InspectCodeCategoryOverride InspectCodeCategoryId="UNITY_PERFORMANCE" SonarRuleType="CODE_SMELL" />
   <InspectCodeCategoryOverride InspectCodeCategoryId="XUnit" SonarRuleType="CODE_SMELL" />
 
   <SonarRuleOverride SonarRuleKey="ArrangeThisQualifier" SonarRuleType="CODE_SMELL" SonarSeverity="MINOR"/>
@@ -34,6 +35,27 @@
   <SonarRuleOverride SonarRuleKey="CSharpWarnings::CS1591" SonarRuleType="CODE_SMELL" SonarSeverity="MINOR"/>
   <SonarRuleOverride SonarRuleKey="CSharpWarnings::CS1587" SonarRuleType="CODE_SMELL" SonarSeverity="MINOR"/>
   <SonarRuleOverride SonarRuleKey="CSharpWarnings::CS1574_CS1584_CS1581_CS1580" SonarRuleType="CODE_SMELL" SonarSeverity="MINOR"/>
+  <!-- The unsafe modifier has no effect; this is a code cleanup rather than a runtime defect. -->
+  <SonarRuleOverride SonarRuleKey="CSharpWarnings::CS9377" SonarRuleType="CODE_SMELL" SonarSeverity="MINOR"/>
+  <!-- These correctness inspections would otherwise inherit the broad CodeSmell category override. -->
+  <SonarRuleOverride SonarRuleKey="ConfusingCharAsArrayLength" SonarRuleType="BUG"/>
+  <SonarRuleOverride SonarRuleKey="ConfusingCharAsIndex" SonarRuleType="BUG"/>
+  <SonarRuleOverride SonarRuleKey="ImmutableArrayWithCollectionInitializer" SonarRuleType="BUG"/>
+  <SonarRuleOverride SonarRuleKey="ShortLivedHttpClient" SonarRuleType="BUG"/>
+  <SonarRuleOverride SonarRuleKey="UsingOnTaskInsteadOfDisposableResult" SonarRuleType="BUG"/>
+  <SonarRuleOverride SonarRuleKey="ValueTupleHashCodeIgnoresElements" SonarRuleType="BUG"/>
+  <!-- Unity performance and redundant-code warnings are maintainability findings. -->
+  <SonarRuleOverride SonarRuleKey="Unity.ExplicitTagComparison" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.InstantiateWithoutParent" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.PreferAddressByIdToGraphicsParams" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.PreferGenericMethodOverload" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.PreferNonAllocApi" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.RedundantAttributeOnTarget" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.RedundantEventFunction" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.RedundantFormerlySerializedAsAttribute" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.RedundantHideInInspectorAttribute" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.RedundantInitializeOnLoadAttribute" SonarRuleType="CODE_SMELL"/>
+  <SonarRuleOverride SonarRuleKey="Unity.RedundantSerializeFieldAttribute" SonarRuleType="CODE_SMELL"/>
   <SonarRuleOverride SonarRuleKey="DuplicateResource" SonarRuleType="BUG" SonarSeverity="MINOR"/>
   <SonarRuleOverride SonarRuleKey="InconsistentNaming" SonarRuleType="CODE_SMELL" SonarSeverity="MINOR"/>
   <SonarRuleOverride SonarRuleKey="InvalidXmlDocComment" SonarRuleType="CODE_SMELL" SonarSeverity="MINOR"/>

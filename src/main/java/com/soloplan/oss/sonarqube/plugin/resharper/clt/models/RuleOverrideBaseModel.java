@@ -10,20 +10,20 @@ public abstract class RuleOverrideBaseModel {
   /**
    * The type of the SonarQube rule.
    */
-  private SonarQubeRuleType sonarQubeRuleType = SonarQubeRuleType.getDefaultRuleType();
+  private SonarQubeRuleType sonarQubeRuleType;
 
   /**
    * The SonarQube compatible severity value of the rule.
    */
-  private SonarQubeSeverity sonarQubeSeverity = SonarQubeSeverity.getDefaultSeverity();
+  private SonarQubeSeverity sonarQubeSeverity;
 
 
   /**
-   * Gets the SonarQube compatible rule type of this rule definition override. Defaults to {@link SonarQubeRuleType#CODE_SMELL} if not
-   * explicitly set via call to {@link #setSonarQubeRuleType(SonarQubeRuleType)}.
+   * Gets the SonarQube compatible rule type override, or {@code null} if the original type should be preserved.
    *
-   * @return The SonarQube compatible rule type of this rule definition override.
+   * @return The explicitly configured rule type, or {@code null} if omitted.
    */
+  @Nullable
   public SonarQubeRuleType getSonarQubeRuleType() {
     return this.sonarQubeRuleType;
   }
@@ -50,11 +50,12 @@ public abstract class RuleOverrideBaseModel {
   /**
    * Gets the SonarQube compatible severity value of this rule.
    * <p>
-   * Defaults to {@link SonarQubeSeverity#MAJOR} if not explicitly set via call to {@link #setSonarQubeSeverity(SonarQubeSeverity)}.
+   * Returns {@code null} if no severity override was specified.
    * </p>
    *
-   * @return The SonarQube compatible severity value of this rule.
+   * @return The explicitly configured severity, or {@code null} if omitted.
    */
+  @Nullable
   public SonarQubeSeverity getSonarQubeSeverity() {
     return sonarQubeSeverity;
   }
