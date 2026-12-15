@@ -1,0 +1,2 @@
+# InspectCode offsets refer to the exact UTF-16 contents of these source fixtures.
+src/test/resources/inspectcode-2026.3.1/** text eol=lf

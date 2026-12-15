@@ -95,6 +95,7 @@
       <xs:enumeration value="LanguageUsage"/>
       <xs:enumeration value="NUnit"/>
       <xs:enumeration value="Spelling"/>
+      <xs:enumeration value="UNITY_PERFORMANCE"/>
       <xs:enumeration value="XUnit"/>
     </xs:restriction>
   </xs:simpleType>
