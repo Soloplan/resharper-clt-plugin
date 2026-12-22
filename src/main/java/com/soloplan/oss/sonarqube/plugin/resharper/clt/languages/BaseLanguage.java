@@ -16,7 +16,7 @@
 
 package com.soloplan.oss.sonarqube.plugin.resharper.clt.languages;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.sonar.api.config.Configuration;
 import org.sonar.api.resources.AbstractLanguage;
