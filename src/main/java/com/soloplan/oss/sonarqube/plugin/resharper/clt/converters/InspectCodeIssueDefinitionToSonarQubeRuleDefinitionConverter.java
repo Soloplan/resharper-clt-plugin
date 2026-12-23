@@ -23,7 +23,7 @@ import com.soloplan.oss.sonarqube.plugin.resharper.clt.enumerations.SonarQubeSev
 import com.soloplan.oss.sonarqube.plugin.resharper.clt.interfaces.Converter;
 import com.soloplan.oss.sonarqube.plugin.resharper.clt.models.InspectCodeIssueDefinitionModel;
 import com.soloplan.oss.sonarqube.plugin.resharper.clt.models.SonarQubeRuleDefinitionModel;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -90,7 +90,7 @@ public class InspectCodeIssueDefinitionToSonarQubeRuleDefinitionConverter
     // Sanitize the supplied description
     description = (description == null || description.trim().isEmpty())
         ? "(this rule does not provide a description)"
-        : StringEscapeUtils.escapeHtml(description.trim());
+        : StringEscapeUtils.escapeHtml4(description.trim());
     if (url == null) {
       return description;
     } else {
