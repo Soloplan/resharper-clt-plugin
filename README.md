@@ -4,7 +4,7 @@ A SonarQube plugin for the ReSharper Command Line Tools.
 
 ## Description
 This plugin enables the analysis of C# and VisualBasic.NET source files contained in .NET projects using the output of the InspectCode [JetBrains ReSharper Command Line Tool](https://www.jetbrains.com/resharper/features/command-line.html).
-* Supports the most recent version of the [JetBrains ReSharper Command Line Tools](https://www.jetbrains.com/resharper/download/index.html#section=resharper-clt) (at least version 2020.1.3)
+* Bundles the inspection catalogue from [JetBrains ReSharper Command Line Tools 2026.3.1](https://www.nuget.org/packages/JetBrains.ReSharper.GlobalTools/2026.3.1)
 * Compatible with [SonarQube 7.9.x (LTS)](https://www.sonarqube.org/downloads/)
 * Compatible with the [SonarC# Plugin](https://docs.sonarqube.org/pages/viewpage.action?pageId=1441900) in version 7.5
 * Compatible with the [SonarVB Plugin (Visual Basic .NET)](https://docs.sonarqube.org/display/PLUG/SonarVB) in version 5.2
@@ -27,9 +27,9 @@ A more in-depth guide on how to analyze projects that are built using MSBuild ca
       1. Begin the SonarQube analysis and provide the values for the required properties \
          `SonarScanner.MSBuild.exe begin /k:"sonarqube_project_key" /n:"sonarqube_project_name" /d:sonar.login="%SONAR_LOGIN_TOKEN%" /d:resharper.clt.cs.reportPath="inspectcode_result.xml" /d:resharper.clt.solutionFile="%SOLUTION_FILE%"`
       2. Build the project \
-         `msbuild.exe "%SOLUTION_FILE"`
+         `msbuild.exe "%SOLUTION_FILE%"`
       3. Run ReSharper Command Line Tool `InspectCode.exe` \
-         `inspectcode.exe /output="resharper.xml" "%SOLUTION_FILE%"`
+         `inspectcode.exe "%SOLUTION_FILE%" -f=xml --output="inspectcode_result.xml"`
       4. End the SonarQube analysis, which will upload the issues to the server \
          `SonarScanner.MSBuild.exe end /d:sonar.login=%SONAR_LOGIN_TOKEN%`
 
@@ -37,13 +37,27 @@ A more in-depth guide on how to analyze projects that are built using MSBuild ca
 It's possible to override the SonarSeverity for particular rules by providing a custom `sonarqube_rule_overrides.xml`. This can be either located in the base folder of the application or at a
 location specified with the environment variable: `SONAR_PLUGIN_INSPECTCODE_OVERRIDEFILE=C:\config\my-sonar-inspectcode-rule-override.xml`.
 
+Category overrides apply first, then individual rule overrides. Omitted `SonarRuleType` and `SonarSeverity` attributes preserve the previously calculated value. In particular, a category override that only specifies `SonarRuleType` preserves the InspectCode-derived severity (`HINT` -> `INFO`, `SUGGESTION` -> `MINOR`, `WARNING` -> `MAJOR`, `ERROR` -> `CRITICAL`). Earlier plugin versions inadvertently reset an omitted severity to `MAJOR`.
+
+InspectCode defaults to SARIF output. This plugin imports XML reports, so explicitly specify `-f=xml` and use the same filename for `--output` and the report path property. InspectCode runs separately from the plugin; update the tool installed on your CI agent as well. After updating the plugin, activate the desired new rules in your SonarQube quality profile.
+
 ## Updating the plugin for a new ReSharper version
+For a reproducible installation of the currently supported .NET tool (requires .NET 10 or later):
+```powershell
+dotnet tool install JetBrains.ReSharper.GlobalTools --version 2026.3.1 --tool-path ./target/inspectcode
+./target/inspectcode/jb.exe inspectcode --version
+```
+
 The following command can be used to dump the rules into an XML file that is used by this plugin.
 ```bat
 inspectcode.exe -f="xml" --dumpIssuesTypes --output="inspectcode_issue_definitions.xml" --no-buildin-settings 
 ```
 
 After dumping the new ruleset, it is mandatory to check all the new rules and adjust the `sonarqube_rule_overrides.xml` accordingly, to account for any rules that should be categorized differently by default.
+
+For the .NET tool installation above, use `./target/inspectcode/jb.exe inspectcode` in place of `inspectcode.exe`. Run the dump without a solution argument and replace `src/main/resources/com/jetbrains/resharper/inspectcode/inspectcode_issue_definitions.xml` with the generated file. Keep its generator version and `ToolsVersion` metadata. The dump contains all inspection types; a normal analysis report only lists types encountered during that analysis.
+
+The [2026.3.1 review](docs/inspectcode-2026.3.1-review.md) records catalogue changes and mapping decisions. Run `mvn verify` to check rule registration and XML report imports and build the plugin JAR in `target/`. SonarQube API upgrades are tracked separately in [issue #17](https://github.com/Soloplan/resharper-clt-plugin/issues/17).
 
 ## License
 This project is licensed under the Apache License 2.0 - see the [LICENSE](./LICENSE) file for details.

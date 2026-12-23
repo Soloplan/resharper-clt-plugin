@@ -321,8 +321,12 @@ public abstract class BaseRulesDefinition
         if (categoryOverrideModelMap.containsKey(sonarQubeRuleDefinitionModel.getInspectcodeModel().getCategoryId())) {
           this.logger.debug("Applying category override for rule '{}'.", sonarQubeRuleDefinitionModel.getRuleDefinitionKey());
           InspectCodeCategoryOverrideModel model = categoryOverrideModelMap.get(sonarQubeRuleDefinitionModel.getInspectcodeModel().getCategoryId());
-          sonarQubeRuleDefinitionModel.setSonarQubeRuleType(model.getSonarQubeRuleType());
-          sonarQubeRuleDefinitionModel.setSonarQubeSeverity(model.getSonarQubeSeverity());
+          if (model.getSonarQubeRuleType() != null) {
+            sonarQubeRuleDefinitionModel.setSonarQubeRuleType(model.getSonarQubeRuleType());
+          }
+          if (model.getSonarQubeSeverity() != null) {
+            sonarQubeRuleDefinitionModel.setSonarQubeSeverity(model.getSonarQubeSeverity());
+          }
         }
       }
 
@@ -342,8 +346,12 @@ public abstract class BaseRulesDefinition
         // If a matching override could be retrieved from the map, apply its values
         if (ruleDefinitionOverrideModel != null) {
           this.logger.debug("Applying rule definition override for rule '{}'.", sonarQubeRuleDefinitionModel.getRuleDefinitionKey());
-          sonarQubeRuleDefinitionModel.setSonarQubeRuleType(ruleDefinitionOverrideModel.getSonarQubeRuleType());
-          sonarQubeRuleDefinitionModel.setSonarQubeSeverity(ruleDefinitionOverrideModel.getSonarQubeSeverity());
+          if (ruleDefinitionOverrideModel.getSonarQubeRuleType() != null) {
+            sonarQubeRuleDefinitionModel.setSonarQubeRuleType(ruleDefinitionOverrideModel.getSonarQubeRuleType());
+          }
+          if (ruleDefinitionOverrideModel.getSonarQubeSeverity() != null) {
+            sonarQubeRuleDefinitionModel.setSonarQubeSeverity(ruleDefinitionOverrideModel.getSonarQubeSeverity());
+          }
         }
       }
 
