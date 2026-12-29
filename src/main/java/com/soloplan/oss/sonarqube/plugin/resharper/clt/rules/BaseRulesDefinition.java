@@ -40,6 +40,9 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -48,6 +51,9 @@ import java.util.stream.Collectors;
 
 public abstract class BaseRulesDefinition
         implements RulesDefinition {
+
+  // SonarQube stores rule names in RULES.NAME, which can be limited to 200 bytes on Oracle.
+  private static final int MAX_RULE_NAME_BYTES = 200;
 
   /**
    * Gets an implementation of the {@link Logger} interface for this class.
@@ -107,7 +113,8 @@ public abstract class BaseRulesDefinition
       for (SonarQubeRuleDefinitionModel sonarQubeRuleDefinitionModel : sonarQubeRuleDefinitions) {
         NewRule newRule = rulesRepository
                 .createRule(sonarQubeRuleDefinitionModel.getRuleDefinitionKey())
-                .setName(sonarQubeRuleDefinitionModel.getRuleName())
+                .setName(ruleNameForRegistration(sonarQubeRuleDefinitionModel.getRuleName(),
+                        sonarQubeRuleDefinitionModel.getInspectcodeModel().getSubCategory()))
                 .setSeverity(sonarQubeRuleDefinitionModel.getSonarQubeSeverity().getSonarQubeSeverityValue())
                 .setType(sonarQubeRuleDefinitionModel.getSonarQubeRuleType().getRuleType())
                 .setStatus(sonarQubeRuleDefinitionModel.getRuleStatus())
@@ -131,6 +138,28 @@ public abstract class BaseRulesDefinition
 
     // Finish working with the newly created repository and publish the rules to SonarQube
     rulesRepository.done();
+  }
+
+  static String ruleNameForRegistration(String name, @Nullable String subCategory) {
+    if (name.getBytes(StandardCharsets.UTF_8).length <= MAX_RULE_NAME_BYTES) {
+      return name;
+    }
+
+    // InspectCode sometimes repeats the subcategory before the specific inspection title.
+    if (subCategory != null && name.startsWith(subCategory + ": ")) {
+      String title = name.substring(subCategory.length() + 2).trim();
+      if (!title.isEmpty()) {
+        name = title;
+      }
+    }
+    if (name.getBytes(StandardCharsets.UTF_8).length <= MAX_RULE_NAME_BYTES) {
+      return name;
+    }
+
+    // Leave room for "..." and stop at a complete Unicode character.
+    CharBuffer input = CharBuffer.wrap(name);
+    StandardCharsets.UTF_8.newEncoder().encode(input, ByteBuffer.allocate(MAX_RULE_NAME_BYTES - 3), true);
+    return name.substring(0, input.position()).trim() + "...";
   }
 
   /**
