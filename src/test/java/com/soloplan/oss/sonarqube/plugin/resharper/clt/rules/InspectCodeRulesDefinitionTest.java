@@ -10,6 +10,7 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,6 +27,36 @@ public class InspectCodeRulesDefinitionTest {
     new VBNetRulesDefinition(new MapSettings().asConfig()).define(context);
     csharp = context.repository("resharper-clt-cs");
     vbnet = context.repository("resharper-clt-vbnet");
+  }
+
+  @Test
+  public void registeredRuleNamesFitSonarQubeDatabaseColumn() {
+    for (RulesDefinition.Repository repository : new RulesDefinition.Repository[] {csharp, vbnet}) {
+      for (RulesDefinition.Rule rule : repository.rules()) {
+        int bytes = rule.name().getBytes(StandardCharsets.UTF_8).length;
+        assertTrue(rule.key() + " uses " + bytes + " bytes", bytes <= 200);
+      }
+    }
+  }
+
+  @Test
+  public void longUnityNamesKeepTheSpecificTitleAndFullDescription() {
+    String prefix = "Possible unintended bypass of lifetime check of underlying Unity engine object: ";
+    for (String id : new String[] {"Unity.NoNullCoalescing", "Unity.NoNullPropagation", "Unity.NoNullPatternMatching"}) {
+      RulesDefinition.Rule rule = csharp.rule(id);
+      assertNotNull(id, rule);
+      assertTrue(id, rule.name().endsWith("on the underlying Unity engine object"));
+      assertTrue(id, rule.htmlDescription().startsWith(prefix + rule.name() + "<br"));
+    }
+  }
+
+  @Test
+  public void ruleNameLimitPreservesExactFitsAndWholeUnicodeCharacters() {
+    String prefix = new String(new char[196]).replace('\0', 'a');
+    String exactFit = prefix + "\uD83D\uDE00";
+    assertEquals(exactFit, BaseRulesDefinition.ruleNameForRegistration(exactFit, null));
+    assertEquals(prefix + "...", BaseRulesDefinition.ruleNameForRegistration(exactFit + "x", null));
+    assertEquals("Group: Short title", BaseRulesDefinition.ruleNameForRegistration("Group: Short title", "Group"));
   }
 
   @Test
